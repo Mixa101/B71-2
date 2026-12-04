@@ -18,10 +18,11 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path
 
-from category.views import product_detail, product_list
+from category.views import product_create, product_detail, product_list
 
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("", product_list, name="product_list"),
     path("product/<int:id>/", product_detail, name="product_detail"),
+    path("product/create", product_create, name="product_create"),
 ]
