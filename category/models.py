@@ -10,6 +10,9 @@ class Product(models.Model):
     release_date = models.DateField()
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+    category = models.ForeignKey(
+        "Category", models.SET_NULL, null=True, related_name="products"
+    )
 
 
 class Category(models.Model):

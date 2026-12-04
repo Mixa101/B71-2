@@ -66,6 +66,9 @@
                             <a href="{% url 'product_detail' product.pk %}" class="text-decoration-none stretched-link">
                                 {{ product.name }}
                             </a>
+                        </h5>                        
+                        <h5 class="card-title">
+                                {{ product.category.name }}
                         </h5>
                         {% if product.price is not None %}
                             <p class="card-text fs-5 fw-bold text-success mb-0">{{ product.price }} ₽</p>
