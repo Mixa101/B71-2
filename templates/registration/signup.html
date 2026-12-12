@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}Регистрация — GameHub{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center align-items-center py-4">
+    <div class="col-12 col-sm-10 col-md-7 col-lg-5">
+        <div class="card bg-dark border-secondary shadow auth-card">
+            <div class="card-body p-4 p-md-5">
+                <div class="text-center mb-4">
+                    <i class="bi bi-controller fs-1" style="color: #7c4dff;"></i>
+                    <h2 class="fw-bold mt-2 mb-1">Регистрация</h2>
+                    <p class="text-body-secondary small mb-0">Создайте аккаунт в GameHub</p>
+                </div>
+
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger py-2 small" role="alert">
+                        {% for error in form.non_field_errors %}
+                            <div>{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    {% for field in form %}
+                        <div class="mb-3">
+                            <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+                            <input type="{{ field.field.widget.input_type|default:'text' }}"
+                                   name="{{ field.html_name }}"
+                                   id="{{ field.id_for_label }}"
+                                   {% if field.field.widget.input_type != 'password' %}value="{{ field.value|default:'' }}"{% endif %}
+                                   class="form-control bg-body-tertiary border-secondary {% if field.errors %}is-invalid{% endif %}"
+                                   required>
+                            {% if field.help_text %}
+                                <div class="form-text small">{{ field.help_text|safe }}</div>
+                            {% endif %}
+                            {% for error in field.errors %}
+                                <div class="invalid-feedback">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endfor %}
+
+                    <button type="submit" class="btn btn-accent w-100 py-2 fw-semibold mt-2">
+                        Зарегистрироваться
+                    </button>
+                </form>
+
+                <div class="text-center mt-4 pt-3 border-top border-secondary">
+                    <span class="text-body-secondary small">Уже есть аккаунт?</span>
+                    <a href="{% url 'login' %}" class="small text-decoration-none ms-1" style="color: #b39ddb;">
+                        Войти
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

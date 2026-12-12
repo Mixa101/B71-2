@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}Вход — GameHub{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center align-items-center py-4">
+    <div class="col-12 col-sm-10 col-md-7 col-lg-5">
+        <div class="card bg-dark border-secondary shadow auth-card">
+            <div class="card-body p-4 p-md-5">
+                <div class="text-center mb-4">
+                    <i class="bi bi-controller fs-1" style="color: #7c4dff;"></i>
+                    <h2 class="fw-bold mt-2 mb-1">Вход в аккаунт</h2>
+                    <p class="text-body-secondary small mb-0">Добро пожаловать в GameHub</p>
+                </div>
+
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger py-2 small" role="alert">
+                        {% for error in form.non_field_errors %}
+                            <div>{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ next }}">
+
+                    <div class="mb-3">
+                        <label for="{{ form.username.id_for_label }}" class="form-label">Логин</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-body-tertiary border-secondary">
+                                <i class="bi bi-person"></i>
+                            </span>
+                            <input type="text"
+                                   name="{{ form.username.html_name }}"
+                                   id="{{ form.username.id_for_label }}"
+                                   value="{{ form.username.value|default:'' }}"
+                                   class="form-control bg-body-tertiary border-secondary {% if form.username.errors %}is-invalid{% endif %}"
+                                   placeholder="Введите имя пользователя"
+                                   autofocus
+                                   required>
+                            {% for error in form.username.errors %}
+                                <div class="invalid-feedback">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <label for="{{ form.password.id_for_label }}" class="form-label mb-1">Пароль</label>
+                            <a href="{% url 'password_reset' %}" class="small text-decoration-none" style="color: #b39ddb;">
+                                Забыли пароль?
+                            </a>
+                        </div>
+                        <div class="input-group">
+                            <span class="input-group-text bg-body-tertiary border-secondary">
+                                <i class="bi bi-lock"></i>
+                            </span>
+                            <input type="password"
+                                   name="{{ form.password.html_name }}"
+                                   id="{{ form.password.id_for_label }}"
+                                   class="form-control bg-body-tertiary border-secondary {% if form.password.errors %}is-invalid{% endif %}"
+                                   placeholder="Введите пароль"
+                                   required>
+                            {% for error in form.password.errors %}
+                                <div class="invalid-feedback">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-accent w-100 py-2 fw-semibold mt-2">
+                        Войти
+                    </button>
+                    <div class="text-center mt-4 pt-3 border-top border-secondary">
+    <span class="text-body-secondary small">Нет аккаунта?</span>
+    <a href="{% url 'signup' %}" class="small text-decoration-none ms-1" style="color: #b39ddb;">
+        Зарегистрироваться
+    </a>
+</div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

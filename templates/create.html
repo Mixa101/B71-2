@@ -13,62 +13,151 @@
             </div>
 
             <div class="card-body">
-                <form method="post">
+                <form method="post" enctype="multipart/form-data" novalidate>
                     {% csrf_token %}
+
+                    {# Общие ошибки формы (если есть) #}
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger" role="alert">
+                            {% for error in form.non_field_errors %}
+                                <div>{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
 
                     {# name #}
                     <div class="mb-3">
-                        <label for="id_name" class="form-label">Название</label>
-                        <input type="text" name="name" id="id_name"
-                               class="form-control"
-                               value="{{ request.POST.name }}"
-                               maxlength="255" required>
+                        <label for="{{ form.name.id_for_label }}" class="form-label">Название</label>
+                        <input type="text"
+                               name="{{ form.name.html_name }}"
+                               id="{{ form.name.id_for_label }}"
+                               class="form-control {% if form.name.errors %}is-invalid{% endif %}"
+                               value="{{ form.name.value|default_if_none:'' }}"
+                               maxlength="255"
+                               required>
+                        {% if form.name.errors %}
+                            <div class="invalid-feedback">
+                                {{ form.name.errors|join:", " }}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    {# category #}
+                    <div class="mb-3">
+                        <label for="{{ form.category.id_for_label }}" class="form-label">Категория</label>
+                        <select name="{{ form.category.html_name }}"
+                                id="{{ form.category.id_for_label }}"
+                                class="form-select {% if form.category.errors %}is-invalid{% endif %}"
+                                required>
+                            {% for value, label in form.category.field.choices %}
+                                <option value="{{ value }}"
+                                        {% if form.category.value|stringformat:"s" == value|stringformat:"s" %}selected{% endif %}>
+                                    {% if value == "" %}Выберите категорию...{% else %}{{ label }}{% endif %}
+                                </option>
+                            {% endfor %}
+                        </select>
+                        {% if form.category.errors %}
+                            <div class="invalid-feedback">
+                                {{ form.category.errors|join:", " }}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    {# image #}
+                    <div class="mb-3">
+                        <label for="{{ form.image.id_for_label|default:'id_image' }}" class="form-label">Обложка игры</label>
+                        <input type="file"
+                               name="{{ form.image.html_name|default:'image' }}"
+                               id="{{ form.image.id_for_label|default:'id_image' }}"
+                               class="form-control {% if form.image.errors %}is-invalid{% endif %}"
+                               accept="image/*">
+                        {% if form.image.errors %}
+                            <div class="invalid-feedback">
+                                {{ form.image.errors|join:", " }}
+                            </div>
+                        {% endif %}
+                        <div class="form-text">Поддерживаются форматы JPG, PNG, WebP.</div>
+
+                        {# Превью выбранной картинки #}
+                        <div id="image-preview-wrapper" class="mt-2 d-none">
+                            <img id="image-preview" src="#" alt="Предпросмотр обложки"
+                                 class="img-thumbnail" style="max-height: 200px; object-fit: cover;">
+                        </div>
                     </div>
 
                     <div class="row">
                         {# size #}
                         <div class="col-md-6 mb-3">
-                            <label for="id_size" class="form-label">Размер (МБ)</label>
-                            <input type="number" name="size" id="id_size"
-                                   class="form-control"
-                                   value="{{ request.POST.size }}"
-                                   min="0" step="1" required>
+                            <label for="{{ form.size.id_for_label }}" class="form-label">Размер (МБ)</label>
+                            <input type="number"
+                                   name="{{ form.size.html_name }}"
+                                   id="{{ form.size.id_for_label }}"
+                                   class="form-control {% if form.size.errors %}is-invalid{% endif %}"
+                                   value="{{ form.size.value|default_if_none:'' }}"
+                                   step="1"
+                                   required>
+                            {% if form.size.errors %}
+                                <div class="invalid-feedback">
+                                    {{ form.size.errors|join:", " }}
+                                </div>
+                            {% endif %}
                         </div>
 
                         {# price #}
                         <div class="col-md-6 mb-3">
-                            <label for="id_price" class="form-label">Цена</label>
-                            <div class="input-group">
-                                <input type="number" name="price" id="id_price"
-                                       class="form-control"
-                                       value="{{ request.POST.price }}"
-                                       min="0" step="0.01" required>
+                            <label for="{{ form.price.id_for_label }}" class="form-label">Цена</label>
+                            <div class="input-group has-validation">
+                                <input type="number"
+                                       name="{{ form.price.html_name }}"
+                                       id="{{ form.price.id_for_label }}"
+                                       class="form-control {% if form.price.errors %}is-invalid{% endif %}"
+                                       value="{{ form.price.value|default_if_none:'' }}"
+                                       step="0.01"
+                                       required>
                                 <span class="input-group-text">$</span>
+                                {% if form.price.errors %}
+                                    <div class="invalid-feedback">
+                                        {{ form.price.errors|join:", " }}
+                                    </div>
+                                {% endif %}
                             </div>
                         </div>
                     </div>
 
                     {# release_date #}
                     <div class="mb-3">
-                        <label for="id_release_date" class="form-label">Дата выхода</label>
-                        <input type="date" name="release_date" id="id_release_date"
-                               class="form-control"
-                               value="{{ request.POST.release_date }}"
+                        <label for="{{ form.release_date.id_for_label }}" class="form-label">Дата выхода</label>
+                        <input type="date"
+                               name="{{ form.release_date.html_name }}"
+                               id="{{ form.release_date.id_for_label }}"
+                               class="form-control {% if form.release_date.errors %}is-invalid{% endif %}"
+                               value="{{ form.release_date.value|date:'Y-m-d'|default:form.release_date.value|default_if_none:'' }}"
                                required>
+                        {% if form.release_date.errors %}
+                            <div class="invalid-feedback">
+                                {{ form.release_date.errors|join:", " }}
+                            </div>
+                        {% endif %}
                     </div>
 
                     {# minimal_requirements (JSON) #}
                     <div class="mb-4">
-                        <label for="id_minimal_requirements" class="form-label">
+                        <label for="{{ form.minimal_requirements.id_for_label }}" class="form-label">
                             Минимальные требования
                             <span class="text-body-secondary small">(JSON)</span>
                         </label>
-                        <textarea name="minimal_requirements" id="id_minimal_requirements"
+                        <textarea name="{{ form.minimal_requirements.html_name }}"
+                                  id="{{ form.minimal_requirements.id_for_label }}"
                                   rows="7"
-                                  class="form-control font-monospace"
+                                  class="form-control font-monospace {% if form.minimal_requirements.errors %}is-invalid{% endif %}"
                                   placeholder='{"os": "Windows 10", "cpu": "Intel Core i5", "ram": "8 GB", "gpu": "GTX 960", "storage": "50 GB"}'
-                                  spellcheck="false">{{ request.POST.minimal_requirements }}</textarea>
-                        <div id="json-feedback" class="invalid-feedback"></div>
+                                  spellcheck="false">{{ form.minimal_requirements.value|default_if_none:'' }}</textarea>
+                        
+                        <div id="json-feedback" class="invalid-feedback">
+                            {% if form.minimal_requirements.errors %}
+                                {{ form.minimal_requirements.errors|join:", " }}
+                            {% endif %}
+                        </div>
                         <div class="form-text">Введите корректный JSON-объект.</div>
                     </div>
 
@@ -90,7 +179,7 @@
     // Проверка JSON на клиенте перед отправкой
     (function () {
         const form = document.querySelector("form[method='post']");
-        const field = document.getElementById("id_minimal_requirements");
+        const field = document.getElementById("{{ form.minimal_requirements.id_for_label }}");
         const feedback = document.getElementById("json-feedback");
 
         function validateJson() {
@@ -117,6 +206,23 @@
                 field.focus();
             }
         });
+
+        // Предпросмотр выбранной картинки
+        const imageInput = document.getElementById("{{ form.image.id_for_label|default:'id_image' }}");
+        const previewWrapper = document.getElementById("image-preview-wrapper");
+        const previewImg = document.getElementById("image-preview");
+
+        if (imageInput) {
+            imageInput.addEventListener("change", function () {
+                const file = this.files[0];
+                if (file) {
+                    previewImg.src = URL.createObjectURL(file);
+                    previewWrapper.classList.remove("d-none");
+                } else {
+                    previewWrapper.classList.add("d-none");
+                }
+            });
+        }
     })();
 </script>
 {% endblock %}

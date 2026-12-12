@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+
+{% block title %}Редактировать «{{ form.instance.name }}» — GameHub{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-4">
+    <div class="col-12 col-lg-8">
+        <div class="card bg-dark border-secondary shadow auth-card">
+            <div class="card-body p-4 p-md-5">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h2 class="fw-bold mb-1">
+                            <i class="bi bi-pencil-square me-2" style="color: #7c4dff;"></i>Редактирование игры
+                        </h2>
+                        <p class="text-body-secondary small mb-0">{{ form.instance.name }}</p>
+                    </div>
+                    <a href="javascript:history.back()" class="btn btn-outline-secondary btn-sm">
+                        <i class="bi bi-arrow-left me-1"></i>Назад
+                    </a>
+                </div>
+
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger py-2 small" role="alert">
+                        {% for error in form.non_field_errors %}
+                            <div>{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <!-- enctype="multipart/form-data" обязателен для работы ImageField -->
+                <form method="post" enctype="multipart/form-data" novalidate>
+                    {% csrf_token %}
+
+                    <div class="row g-3">
+                        <!-- Название -->
+                        <div class="col-md-8">
+                            <label for="{{ form.name.id_for_label }}" class="form-label">Название игры</label>
+                            <input type="text"
+                                   name="{{ form.name.html_name }}"
+                                   id="{{ form.name.id_for_label }}"
+                                   value="{{ form.name.value|default:'' }}"
+                                   class="form-control bg-body-tertiary border-secondary {% if form.name.errors %}is-invalid{% endif %}"
+                                   required>
+                            {% for error in form.name.errors %}
+                                <div class="invalid-feedback">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <!-- Категория -->
+                        <div class="col-md-4">
+                            <label for="{{ form.category.id_for_label }}" class="form-label">Жанр / категория</label>
+                            <select name="{{ form.category.html_name }}"
+                                    id="{{ form.category.id_for_label }}"
+                                    class="form-select bg-body-tertiary border-secondary {% if form.category.errors %}is-invalid{% endif %}">
+                                {% for value, label in form.category.field.choices %}
+                                    <option value="{{ value }}"
+                                            {% if form.category.value|stringformat:"s" == value|stringformat:"s" %}selected{% endif %}>
+                                        {{ label }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                            {% for error in form.category.errors %}
+                                <div class="invalid-feedback">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <!-- Цена -->
+                        <div class="col-md-4">
+                            <label for="{{ form.price.id_for_label }}" class="form-label">Цена</label>
+                            <div class="input-group">
+                                <input type="number"
+                                       step="0.01"
+                                       min="0"
+                                       name="{{ form.price.html_name }}"
+                                       id="{{ form.price.id_for_label }}"
+                                       value="{{ form.price.value|stringformat:'s'|default:'' }}"
+                                       class="form-control bg-body-tertiary border-secondary {% if form.price.errors %}is-invalid{% endif %}"
+                                       placeholder="0.00">
+                                <span class="input-group-text bg-body-tertiary border-secondary">₽</span>
+                                {% for error in form.price.errors %}
+                                    <div class="invalid-feedback">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <!-- Размер -->
+                        <div class="col-md-4">
+                            <label for="{{ form.size.id_for_label }}" class="form-label">Размер (ГБ)</label>
+                            <input type="number"
+                                   min="1"
+                                   name="{{ form.size.html_name }}"
+                                   id="{{ form.size.id_for_label }}"
+                                   value="{{ form.size.value|default:'' }}"
+                                   class="form-control bg-body-tertiary border-secondary {% if form.size.errors %}is-invalid{% endif %}"
+                                   required>
+                            {% for error in form.size.errors %}
+                                <div class="invalid-feedback">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <!-- Дата выхода -->
+                        <div class="col-md-4">
+                            <label for="{{ form.release_date.id_for_label }}" class="form-label">Дата выхода</label>
+                            <input type="date"
+                                   name="{{ form.release_date.html_name }}"
+                                   id="{{ form.release_date.id_for_label }}"
+                                   value="{% if form.release_date.value.year %}{{ form.release_date.value|date:'Y-m-d' }}{% else %}{{ form.release_date.value|default:'' }}{% endif %}"
+                                   class="form-control bg-body-tertiary border-secondary {% if form.release_date.errors %}is-invalid{% endif %}"
+                                   required>
+                            {% for error in form.release_date.errors %}
+                                <div class="invalid-feedback">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <!-- Обложка (ImageField) -->
+                        <div class="col-12">
+                            <label for="{{ form.image.id_for_label }}" class="form-label">Обложка игры</label>
+
+                            {% if form.instance.image %}
+                                <div class="d-flex align-items-center gap-3 p-2 mb-2 rounded bg-body-tertiary border border-secondary">
+                                    <img src="{{ form.instance.image.url }}"
+                                         alt="{{ form.instance.name }}"
+                                         class="rounded object-fit-cover"
+                                         style="width: 72px; height: 72px;">
+                                    <div class="small">
+                                        <div class="text-body-secondary text-truncate" style="max-width: 280px;">
+                                            Текущий файл: {{ form.instance.image.name }}
+                                        </div>
+                                        <div class="form-check mt-1">
+                                            <input class="form-check-input" type="checkbox" name="image-clear" id="image-clear_id">
+                                            <label class="form-check-label text-danger" for="image-clear_id">
+                                                Удалить текущую обложку
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endif %}
+
+                            <input type="file"
+                                   accept="image/*"
+                                   name="{{ form.image.html_name }}"
+                                   id="{{ form.image.id_for_label }}"
+                                   class="form-control bg-body-tertiary border-secondary {% if form.image.errors %}is-invalid{% endif %}">
+                            {% for error in form.image.errors %}
+                                <div class="invalid-feedback">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <!-- Минимальные требования (JSONField) -->
+                        <div class="col-12">
+                            <label for="{{ form.minimal_requirements.id_for_label }}" class="form-label">
+                                Минимальные системные требования (JSON)
+                            </label>
+                            <textarea name="{{ form.minimal_requirements.html_name }}"
+                                      id="{{ form.minimal_requirements.id_for_label }}"
+                                      rows="5"
+                                      class="form-control font-monospace bg-body-tertiary border-secondary {% if form.minimal_requirements.errors %}is-invalid{% endif %}"
+                                      placeholder='{"OS": "Windows 10", "CPU": "Intel Core i5", "RAM": "8 GB", "GPU": "GTX 1060"}'
+                                      required>{{ form.minimal_requirements.value|default:'{}' }}</textarea>
+                            <div class="form-text small">
+                                Укажите данные в формате JSON (ключи и значения в двойных кавычках).
+                            </div>
+                            {% for error in form.minimal_requirements.errors %}
+                                <div class="invalid-feedback">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top border-secondary">
+                        <a href="/" class="btn btn-outline-secondary px-4">Отмена</a>
+                        <button type="submit" class="btn btn-accent px-4 fw-semibold">
+                            <i class="bi bi-check2 me-1"></i>Сохранить изменения
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -15,14 +15,32 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 
+from django.conf import settings
+from django.conf.urls.static import static
 from django.contrib import admin
-from django.urls import path
+from django.urls import include, path
 
-from category.views import product_create, product_detail, product_list
+from category.views import (
+    delete_product,
+    # edit_product,
+    # product_create,
+    product_detail,
+    product_list,
+    signup,
+)
 
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("", product_list, name="product_list"),
     path("product/<int:id>/", product_detail, name="product_detail"),
-    path("product/create", product_create, name="product_create"),
+    # path("product/create", product_create, name="product_create"),
+    # path("product/<int:id>/edit", edit_product, name="product_edit"),
+    path("product/<int:id>/delete", delete_product, name="product_delete"),
+    path("accounts/signup/", signup, name="signup"),
+    path("accounts", include("django.contrib.auth.urls")),
 ]
+
+
+if settings.DEBUG:
+    urlpatterns += static(settings.STATIC_URL, dcoument_root=settings.STATIC_ROOT)
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

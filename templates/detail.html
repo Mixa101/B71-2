@@ -13,8 +13,18 @@
     <div class="row g-4">
         <!-- Картинка -->
         <div class="col-12 col-lg-6">
-            <img src="https://picsum.photos/800/500?random={{ product.pk }}"
-                 class="img-fluid rounded shadow" alt="{{ product.name }}">
+            {% if product.image %}
+                <img src="{{ product.image.url }}"
+                     class="img-fluid rounded shadow w-100"
+                     style="max-height: 450px; object-fit: cover;"
+                     alt="{{ product.name }}">
+            {% else %}
+                <div class="bg-secondary-subtle rounded shadow d-flex flex-column align-items-center justify-content-center text-muted"
+                     style="height: 360px;">
+                    <i class="bi bi-controller display-1"></i>
+                    <span class="mt-2 small">Изображение отсутствует</span>
+                </div>
+            {% endif %}
         </div>
 
         <!-- Основная информация -->
@@ -54,6 +64,12 @@
                 </button>
                 <a href="{% url 'product_list' %}" class="btn btn-outline-secondary btn-lg px-4">
                     Назад к каталогу
+                </a>                
+                <a href="{% url 'product_edit' product.id %}" class="btn btn-outline-secondary btn-lg px-4">
+                    Редактировать
+                </a>                
+                <a href="{% url 'product_delete' product.id %}" class="btn btn-outline-secondary btn-lg px-4">
+                    Удалить
                 </a>
             </div>
         </div>

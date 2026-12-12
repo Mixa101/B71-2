@@ -1,31 +1,33 @@
 # Create your views here.
 
 
-import json
-
+from django.contrib.auth import login
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.forms import UserCreationForm
 from django.http.request import HttpRequest
 from django.shortcuts import redirect, render
 
+# from category.forms import ProductModelForm
 from category.models import Product
 
 
 def product_list(request: HttpRequest):
-    products = Product.objects.filter()
+    products = Product.objects.filter().prefetch_related("product_versions")
 
     price_order = request.GET.get("price_order")
 
     if price_order:
         if price_order == "gte":
-            products = products.order_by("price")
+            products = products.order_by("product_versions__price")
         else:
-            products = products.order_by("-price")
+            products = products.order_by("-product__versions__price")
     price_min = request.GET.get("price_min")
     price_max = request.GET.get("price_max")
     if price_min:
-        products = products.filter(price__gte=price_min)
+        products = products.filter(product_versions__price__gte=price_min)
 
     if price_max:
-        products = products.filter(price__lte=price_max)
+        products = products.filter(product_versions__price__lte=price_max)
 
     search = request.GET.get("search")
 
@@ -41,22 +43,63 @@ def product_detail(request: HttpRequest, id):
     return render(request, "detail.html", {"product": product})
 
 
-def product_create(request: HttpRequest):
+# @login_required
+# def product_create(request: HttpRequest):
+#     if not request.user.is_staff:
+#         return redirect("product_list")
+
+#     form = ProductModelForm()
+#     if request.method == "POST":
+#         form = ProductModelForm(request.POST, request.FILES)
+
+#         if form.is_valid():
+#             form.save()
+#             return redirect("product_detail", id=form.instance.id)
+#     return render(request, "create.html", context={"form": form})
+
+
+def signup(request):
+    if request.method == "POST":
+        form = UserCreationForm(request.POST)
+        if form.is_valid():
+            user = form.save()
+            login(request, user)
+            return redirect("/")
+
+    else:
+        form = UserCreationForm()
+    return render(request, "registration/signup.html", {"form": form})
+
+
+# @login_required
+# def edit_product(request: HttpRequest, id):
+
+#     if not request.user.is_staff:
+#         return redirect("product_list")
+#     instance = Product.objects.get(id=id)
+
+#     if request.method == "POST":
+#         form = ProductModelForm(request.POST, request.FILES, instance=instance)
+
+#         if form.is_valid():
+#             form.save()
+#             return redirect("product_detail", id=instance.id)
+#     else:
+#         form = ProductModelForm(instance=instance)
+
+#     return render(request, "edit.html", {"form": form})
+
+
+@login_required
+def delete_product(request: HttpRequest, id):
+    if not request.user.is_staff:
+        return redirect("product_list")
+
+    instance = Product.objects.get(id=id)
 
     if request.method == "POST":
-        size = request.POST.get("size")
-        name = request.POST.get("name")
-        price = request.POST.get("price")
-        release_date = request.POST.get("release_date")
-        min_req = json.loads(request.POST["minimal_requirements"])
+        instance.delete()
 
-        product = Product.objects.create(
-            size=size,
-            name=name,
-            price=price,
-            release_date=release_date,
-            minimal_requirements=min_req,
-        )
-        return redirect("product_detail", id=product.id)
+        return redirect("product_list")
 
-    return render(request, "create.html")
+    return render(request, "delete.html", {"product": instance})
