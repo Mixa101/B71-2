@@ -3,47 +3,55 @@
 
 import json
 
-from django.http.request import HttpRequest
 from django.shortcuts import redirect, render
+from django.views import View
+from django.views.generic import DetailView, ListView
 
 from category.models import Product
 
 
-def product_list(request: HttpRequest):
-    products = Product.objects.filter()
+class ProductService:
+    _model = Product
 
-    price_order = request.GET.get("price_order")
+    def get(self, id):
+        return self._model.objects.get(id=id)
 
-    if price_order:
-        if price_order == "gte":
-            products = products.order_by("price")
-        else:
-            products = products.order_by("-price")
-    price_min = request.GET.get("price_min")
-    price_max = request.GET.get("price_max")
-    if price_min:
-        products = products.filter(price__gte=price_min)
+    def get_list(self, **kwargs):
+        products = Product.objects.filter()
+        price_order = kwargs.get("price_order")
+        if price_order:
+            if price_order == "gte":
+                products = products.order_by("price")
+            else:
+                products = products.order_by("-price")
+        price_min = kwargs.get("price_min", None)
+        price_max = kwargs.get("price_max", None)
+        if price_min:
+            products = products.filter(price__gte=price_min)
 
-    if price_max:
-        products = products.filter(price__lte=price_max)
+        if price_max:
+            products = products.filter(price__lte=price_max)
+        search = kwargs.get("search")
+        if search:
+            products = products.filter(name__icontains=search)
 
-    search = request.GET.get("search")
-
-    if search:
-        products = products.filter(name__icontains=search)
-
-    return render(request, "list.html", {"products": products})
-
-
-def product_detail(request: HttpRequest, id):
-    product = Product.objects.get(id=id)
-
-    return render(request, "detail.html", {"product": product})
+        return products
 
 
-def product_create(request: HttpRequest):
+class ProductListView(ListView):
+    model = Product
+    template_name = "list.html"
+    context_object_name = "products"
+    paginate_by = 5
 
-    if request.method == "POST":
+
+class ProductDetailView(DetailView):
+    model = Product
+    template_name = "detail.html"
+
+
+class ProductCreateView(View):
+    def post(self, request):
         size = request.POST.get("size")
         name = request.POST.get("name")
         price = request.POST.get("price")
@@ -59,4 +67,5 @@ def product_create(request: HttpRequest):
         )
         return redirect("product_detail", id=product.id)
 
-    return render(request, "create.html")
+    def get(self, request):
+        return render(request, "create.html")
